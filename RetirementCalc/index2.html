@@ -4,84 +4,71 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Social Security Break-Even — When to Claim? (Free)</title>
-  <meta name="description" content="Free Social Security break-even calculator: compare claiming at 62, 67 or 70 and find your break-even age, including when you invest the early checks." />
+  <meta name="description" content="Free Social Security break-even calculator: enter two start dates and the monthly check for each, and see the age where waiting pays off." />
   <link rel="canonical" href="https://arkhive.us/RetirementCalc/index2.html" />
   <meta name="robots" content="index,follow" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Cpath d='M24 66 L44 46 L58 60 L78 34' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='78' cy='34' r='6' fill='white'/%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Social Security Break-Even Calculator" />
-  <meta property="og:description" content="Compare claiming at 62, 67, or 70 and see the exact break-even age — including the true break-even when you invest early checks." />
+  <meta property="og:description" content="Enter two start dates and the monthly check for each. See the age where waiting pays off." />
   <meta property="og:url" content="https://arkhive.us/RetirementCalc/index2.html" />
   <meta name="twitter:card" content="summary" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
     :root{
       --bg-0:#f5f7fb; --bg-1:#ffffff; --muted:#52606a; --ink:#0b1220;
-      --accent:#2563eb; --A:#ea580c; --B:#2563eb; --C:#16a34a;
-      --good:#16a34a; --warn:#d97706; --bad:#dc2626;
+      --accent:#2563eb; --early:#ea580c; --late:#2563eb;
       --line:rgba(9,30,66,0.14); --line-strong:rgba(9,30,66,0.25);
       --card-shadow:0 6px 22px rgba(38,56,100,0.06); --radius:12px;
       font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
     }
     *{box-sizing:border-box}
     html,body{margin:0;background:linear-gradient(180deg,var(--bg-0),#eef3fb 100%);color:var(--ink)}
-    .container{max-width:1180px;margin:24px auto;padding:0 18px 48px}
-    header{display:flex;gap:14px;align-items:center;margin-bottom:16px}
-    .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(180deg,#e6f0ff,#cfe3ff);display:flex;align-items:center;justify-content:center}
-    .logo svg{width:30px;height:30px}
-    h1{font-size:21px;margin:0}
-    .subtitle{color:var(--muted);font-size:13px;margin-top:2px}
-    .layout{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px;align-items:start}
-    .layout>div{min-width:0}
-    @media (max-width:900px){.layout{grid-template-columns:1fr}}
-    .card{background:var(--bg-1);border-radius:var(--radius);margin-bottom:14px;padding:14px 15px;box-shadow:var(--card-shadow);border:1px solid var(--line-strong)}
-    .card h2{font-size:13px;margin:0 0 10px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
-    .card .hint{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45}
-    .fraNote{font-size:12px;color:var(--ink);margin:2px 0 10px}
-    .fraNote b{color:var(--accent)}
-    label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
-    input[type=number],input[type=text]{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13.5px}
-    input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-    input[type=number]{-moz-appearance:textfield}
-    input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
-    .field{margin-bottom:10px}
-    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .btn{background:var(--accent);border:none;padding:8px 12px;border-radius:9px;color:#fff;cursor:pointer;font-weight:600;font-size:13px}
-    .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line-strong)}
-    .btn.sm{padding:6px 9px;font-size:12px}
-    .stratHead,.stratRow{display:grid;grid-template-columns:24px 1fr 1fr;gap:8px;align-items:center}
-    .stratHead{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin-bottom:6px}
-    .stratRow{margin-bottom:7px}
-    .badge{width:22px;height:22px;border-radius:6px;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
-    .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
-    .seg button{background:transparent;border:none;padding:6px 13px;font-size:12.5px;cursor:pointer;color:var(--muted);font-weight:600}
-    .seg button.on{background:var(--accent);color:#fff}
-    /* result cards */
-    .be-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
-    @media (max-width:680px){.be-cards{grid-template-columns:1fr}}
-    .be{border-radius:var(--radius);padding:13px;border:1px solid var(--line-strong);background:var(--bg-1);box-shadow:var(--card-shadow)}
-    .be .lbl{font-size:11.5px;color:var(--muted);margin-bottom:6px;line-height:1.35}
-    .be .big{font-size:24px;font-weight:800;line-height:1}
-    .be .cap{font-size:11.5px;color:var(--muted);margin-top:6px}
-    .be.never .big{font-size:16px;color:var(--muted)}
-    .chartCard{background:var(--bg-1);border-radius:var(--radius);padding:14px 15px;box-shadow:var(--card-shadow);border:1px solid var(--line-strong);margin-bottom:14px}
-    .chartCard .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-    .chartTitle{font-weight:700;font-size:14px}
-    canvas{max-width:100%}
-    .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
-    .tot{border:1px solid var(--line);border-radius:10px;padding:10px}
-    .tot .h{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
-    .tot .v{font-size:18px;font-weight:800;margin-top:4px}
-    .tot.win{border-color:rgba(22,163,74,.5);background:linear-gradient(180deg,rgba(22,163,74,.08),transparent)}
-    .tot.win .v{color:#15803d}
-    .foot{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:6px}
-    .dot{width:11px;height:11px;border-radius:3px;display:inline-block}
-    .xlink{display:block;margin-top:10px;padding:10px 12px;border-radius:9px;background:#eef4ff;border:1px solid rgba(37,99,235,.25);color:#1d4ed8;font-size:12.5px;text-decoration:none;font-weight:600;line-height:1.4}
-    .xlink:hover{background:#e2ecff}
-    .xlink .arrow{float:right}
+    .container{max-width:760px;margin:24px auto;padding:0 18px 8px}
+    h1{font-size:26px;margin:0}
+    .subtitle{color:var(--muted);font-size:16px;margin:4px 0 18px;line-height:1.45}
+    .card{background:var(--bg-1);border-radius:var(--radius);margin-bottom:14px;padding:18px;box-shadow:var(--card-shadow);border:1px solid var(--line-strong)}
+    .card h2{font-size:17px;margin:0 0 12px}
+    label,legend{font-size:14px;color:var(--muted);display:block;margin-bottom:5px;padding:0}
+    fieldset{border:0;padding:0;margin:0;min-width:0}
+    input,select{width:100%;min-height:46px;padding:9px 10px;border-radius:9px;border:1px solid var(--line-strong);background:#fff;color:inherit;font:inherit;font-size:17px}
+    input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:1px;border-color:var(--accent)}
+    .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .born{max-width:340px;margin-bottom:16px}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media (max-width:600px){.options{grid-template-columns:1fr}}
+    .opt{border:1px solid var(--line-strong);border-top:4px solid var(--early);border-radius:10px;padding:14px}
+    .opt.late{border-top-color:var(--late)}
+    .opt h3{font-size:16px;margin:0 0 10px}
+    .age{font-size:14px;color:var(--muted);margin:6px 0 12px;min-height:1.3em}
+    .money{position:relative}.money span{position:absolute;left:11px;top:12px;font-size:17px;color:var(--muted)}.money input{padding-left:25px}
+    .link{background:none;border:0;padding:8px 0 0;color:var(--accent);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+    .hint{font-size:14px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+    .hint a{color:var(--accent)}
+    .msg{font-size:17px;line-height:1.5;margin:0}
+    .kicker{font-size:15px;color:var(--muted)}
+    .big{font-size:40px;font-weight:800;line-height:1.15;margin:2px 0 8px}
+    .verdict{font-size:17px;line-height:1.5;margin:0}
+    .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+    @media (max-width:600px){.facts{grid-template-columns:1fr}}
+    .facts dt{font-size:14px;color:var(--muted);line-height:1.4}
+    .facts dd{margin:0 0 2px;font-size:20px;font-weight:700}
+    .facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+    .live{border-collapse:collapse;width:100%;font-size:16px}
+    .live th{font-size:14px;color:var(--muted);font-weight:600;text-align:left;padding:0 0 6px}
+    .live tbody td{padding:7px 0;border-top:1px solid var(--line)}
+    .live td:first-child{width:56px;font-weight:700}
+    .live tbody td:last-child{width:50%;padding-left:12px}
+    .bar{position:relative;height:16px}
+    .bar::after{content:"";position:absolute;left:50%;top:-7px;bottom:-7px;width:1px;background:var(--line-strong)}
+    .bar i{position:absolute;top:0;height:16px;background:var(--early);right:50%;border-radius:4px 0 0 4px}
+    .bar i.l{background:var(--late);right:auto;left:50%;border-radius:0 4px 4px 0}
+    .invest{font-size:16px;line-height:2.4;margin:0}
+    .invest input{display:inline-block;width:64px;min-height:38px;padding:5px 8px;text-align:center;font-size:16px}
+    .know{margin:0;padding-left:1.2em;font-size:16px;line-height:1.55}.know li{margin-bottom:8px}
+    [hidden]{display:none!important}
   </style>
 <style id="ah-guide-css">
-.ah-guide{--ah-ink:var(--ink);--ah-muted:var(--muted);--ah-panel:var(--bg-1);--ah-line:var(--line);--ah-accent:var(--accent);--ahw:1100px;--ahp:20px}
+.ah-guide{--ah-ink:var(--ink);--ah-muted:var(--muted);--ah-panel:var(--bg-1);--ah-line:var(--line);--ah-accent:var(--accent);--ahw:760px;--ahp:18px}
 .ah-guide{max-width:var(--ahw,1100px);margin:28px auto 40px;padding:0 var(--ahp,20px);color:var(--ah-ink);font-size:15px;line-height:1.65;text-align:left;box-sizing:border-box}
 .ah-guide *{box-sizing:border-box}
 .ah-guide .ah-card{background:var(--ah-panel);border:1px solid var(--ah-line);border-radius:14px;padding:22px 24px}
@@ -112,7 +99,7 @@
  "url": "https://arkhive.us/RetirementCalc/index2.html",
  "applicationCategory": "FinanceApplication",
  "operatingSystem": "Any (web browser)",
- "description": "Free Social Security break-even calculator: compare claiming at 62, 67 or 70 and find your break-even age, including when you invest the early checks.",
+ "description": "Free Social Security break-even calculator: enter two start dates and the monthly check for each, and see the age where waiting pays off.",
  "offers": {
   "@type": "Offer",
   "price": "0",
@@ -162,7 +149,7 @@
    "name": "Are Social Security benefits taxable?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Up to 85% of your benefits can be subject to federal income tax, depending on your combined income (adjusted gross income plus nontaxable interest plus half of your benefits). The calculator's tax field is a flat simplification of that."
+    "text": "Up to 85% of your benefits can be subject to federal income tax, depending on your combined income (adjusted gross income plus nontaxable interest plus half of your benefits). The calculator compares checks before tax."
    }
   }
  ]
@@ -173,105 +160,78 @@
   <div class="container">
     <a href="/" style="display:inline-flex;align-items:center;gap:6px;margin:4px 0 14px;padding:7px 14px;border-radius:999px;background:#2563eb;color:#fff;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 2px 6px rgba(37,99,235,.3)">← ArkHive</a>
     <header>
-      <div class="logo"><svg viewBox="0 0 100 100"><path d="M24 66 L44 46 L58 60 L78 34" fill="none" stroke="#2563eb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="78" cy="34" r="6" fill="#2563eb"/></svg></div>
-      <div>
-        <h1>Social Security Break-Even</h1>
-        <div class="subtitle">When should you claim? Compare 62 vs 67 vs 70 — and see the break-even age, even if you invest early checks.</div>
-      </div>
+      <h1>Social Security Break-Even</h1>
+      <p class="subtitle">Take a smaller check sooner, or wait for a bigger one? Enter both and see the age where waiting pays off.</p>
     </header>
-
-    <div class="layout">
-      <!-- INPUTS -->
-      <div>
-        <div class="card">
-          <h2>The basics</h2>
-          <div class="grid2">
-            <div class="field"><label>Your benefit at full age $/mo</label><input id="fraBenefit" type="number" value="2400"></div>
-            <div class="field"><label>Your birth year</label><input id="birthYear" type="number" value="1965"></div>
+    <main>
+      <div class="card">
+        <fieldset class="born"><legend>Birth month and year</legend>
+          <div class="pair"><select id="bm" aria-label="Birth month"></select><input id="by" type="text" inputmode="numeric" maxlength="4" aria-label="Birth year" value="1965"></div>
+        </fieldset>
+        <div class="options">
+          <div class="opt ">
+            <h3>Start earlier</h3>
+            <fieldset><legend>First month of benefits</legend>
+              <div class="pair"><select id="m1" aria-label="Earlier start month"></select><select id="y1" aria-label="Earlier start year"></select></div>
+            </fieldset>
+            <div class="age" id="age1"></div>
+            <label for="amt1">Monthly check</label>
+            <div class="money"><span>$</span><input id="amt1" type="text" inputmode="decimal" autocomplete="off" value="1,680"></div>
           </div>
-          <div class="field"><label>Plan to live to age</label><input id="planAge" type="number" value="90"></div>
-          <div class="fraNote" id="fraNote"></div>
-          <button id="autofill" class="btn ghost sm">Auto-fill the 3 strategies from this</button>
-          <div class="hint">Enter your birth year — we set your full retirement age using the official SSA rules (67 if born 1960+). Find your estimated FRA benefit at <a href="https://www.ssa.gov/myaccount/" target="_blank" rel="noopener">ssa.gov</a>. You can claim as early as <b>62</b> and gain nothing by waiting past <b>70</b>.</div>
+          <div class="opt late">
+            <h3>Start later</h3>
+            <fieldset><legend>First month of benefits</legend>
+              <div class="pair"><select id="m2" aria-label="Later start month"></select><select id="y2" aria-label="Later start year"></select></div>
+            </fieldset>
+            <div class="age" id="age2"></div>
+            <label for="amt2">Monthly check</label>
+            <div class="money"><span>$</span><input id="amt2" type="text" inputmode="decimal" autocomplete="off" value="2,400"></div>
+            <button type="button" class="link" id="estimate">Don’t know it? Estimate from the earlier check</button>
+          </div>
         </div>
-
-        <div class="card">
-          <h2>Claiming strategies</h2>
-          <div class="stratHead"><div></div><div>Claim age</div><div>Monthly $</div></div>
-          <div class="stratRow">
-            <div class="badge" style="background:var(--A)">A</div>
-            <input id="A_age" type="number" value="62">
-            <input id="A_amt" type="number" value="1680">
-          </div>
-          <div class="stratRow">
-            <div class="badge" style="background:var(--B)">B</div>
-            <input id="B_age" type="number" value="67">
-            <input id="B_amt" type="number" value="2400">
-          </div>
-          <div class="stratRow">
-            <div class="badge" style="background:var(--C)">C</div>
-            <input id="C_age" type="number" value="70">
-            <input id="C_amt" type="number" value="2976">
-          </div>
-          <div class="hint">Edit any age or amount directly. If you have exact numbers from your SSA statement, type them in.</div>
-        </div>
-
-        <div class="card">
-          <h2>The "true" break-even</h2>
-          <div class="field">
-            <label>Compare using</label>
-            <div class="seg" id="modeSeg">
-              <button data-m="simple" class="on">Just the checks</button>
-              <button data-m="invested">Invest early checks</button>
-            </div>
-          </div>
-          <div class="grid2">
-            <div class="field"><label>Investment return %/yr</label><input id="ret" type="number" step="0.1" value="5"></div>
-            <div class="field"><label>SS raises (COLA) %/yr</label><input id="cola" type="number" step="0.1" value="2.5"></div>
-          </div>
-          <div class="field"><label>Tax on benefits % (optional)</label><input id="tax" type="number" step="1" value="0"></div>
-          <div class="hint"><b>Just the checks:</b> pure lifetime totals — the classic break-even. <b>Invest early checks:</b> the money you'd collect sooner is invested at your return rate, so claiming early gets credit for growth. This pushes the break-even later — the "true" comparison if you'd invest the difference.</div>
-        </div>
+        <p class="hint">Use the amounts Social Security shows for each date at <a href="https://www.ssa.gov/myaccount/" target="_blank" rel="noopener">ssa.gov/myaccount</a>, before Medicare is taken out.</p>
       </div>
 
-      <!-- RESULTS -->
-      <div>
-        <div class="be-cards" id="beCards"></div>
+      <div class="card" id="problem" hidden><p class="msg" id="problemText" role="status"></p></div>
 
-        <div class="chartCard">
-          <div class="top">
-            <div class="chartTitle">Lifetime money collected by age</div>
-            <div class="foot" style="margin:0" id="modeLabel"></div>
-          </div>
-          <canvas id="cumChart" height="210"></canvas>
-          <div class="foot">Each line is your running total from a strategy. Where a later-claiming line crosses above an earlier one is the break-even age — live past it and waiting wins. Dashed vertical lines mark the crossings.</div>
-        </div>
-
-        <div class="chartCard">
-          <div class="top"><div class="chartTitle">Total collected if you live to age <span id="planAgeLabel">90</span></div></div>
-          <div class="totals" id="totals"></div>
-          <div class="foot" style="margin-top:10px">The monthly check trade-off: claim early for smaller checks that start sooner, or wait for bigger checks that start later.</div>
-          <canvas id="monthlyChart" height="150" style="margin-top:6px"></canvas>
+      <div id="results">
+        <div class="card" aria-live="polite">
+          <div class="kicker">Break-even age</div>
+          <div class="big" id="beAge"></div>
+          <p class="verdict" id="verdict"></p>
+          <dl class="facts" id="facts"></dl>
         </div>
 
         <div class="card">
-          <div class="foot" style="font-size:12px">
-            Planning model, not financial advice. Amounts are in today's dollars and grow with the COLA you set from age 62 (SSA applies cost-of-living raises from 62 even if you haven't claimed yet); the "invest" mode compounds each check at your return rate (nominal). Real Social Security taxation depends on your total income (up to 85% of benefits taxable) — the tax field here is a flat simplification. Spousal/survivor benefits and earnings-test rules aren't modeled. Confirm your numbers at ssa.gov.
-          </div>
-          <a class="xlink" href="/RetirementCalc/">Got your claim age? Model your whole retirement — savings, spending &amp; whether it lasts <span class="arrow">→</span></a>
+          <h2>Who comes out ahead, and by how much</h2>
+          <table class="live"><thead><tr><th scope="col">Live to</th><th scope="col">More money in total</th><td aria-hidden="true"></td></tr></thead><tbody id="live"></tbody></table>
+        </div>
+
+        <div class="card">
+          <h2>If you would invest the early checks</h2>
+          <p class="invest">Earning <input id="ret" type="text" inputmode="decimal" value="3" aria-label="Investment return above inflation, percent per year">% a year above inflation, <span id="investOut" aria-live="polite"></span></p>
+        </div>
+
+        <div class="card">
+          <h2>Before you decide</h2>
+          <ul class="know">
+            <li><strong>Married?</strong> If yours is the bigger check, waiting usually also raises what your spouse would keep after you die. That can matter more than your own break-even.</li>
+            <li><strong>Still working?</strong> Before full retirement age (<span id="fra"></span> for you), earning over the yearly limit temporarily holds back some checks.</li>
+            <li><strong>Health and cash.</strong> Poor health, or needing the money now, favors starting sooner. A long-lived family, or worry about outliving savings, favors waiting.</li>
+          </ul>
+          <p class="hint">In today’s dollars, before tax. Yearly cost-of-living raises apply to both choices by the same percentage, so they don’t change the answer. Estimates only, not financial advice. <a href="/RetirementCalc/">See how your start age fits your whole retirement plan</a>.</p>
         </div>
       </div>
-    </div>
+    </main>
   </div>
 
 <section class="ah-guide" aria-label="Guide">
 <div class="ah-card">
 <h2>How to Use the Social Security Break-Even Calculator</h2>
 <ol>
-<li><strong>Enter your benefit at full retirement age (FRA)</strong> from your statement at ssa.gov, plus your birth year. The calculator sets your FRA using SSA rules.</li>
-<li><strong>Click "Auto-fill the 3 strategies"</strong> to fill in claiming at 62, your FRA, and 70, or type exact amounts from your statement.</li>
-<li><strong>Choose a comparison mode.</strong> <em>Just the checks</em> is the classic lifetime-total break-even. <em>Invest early checks</em> assumes you invest the checks you collect earlier, which is the fairer comparison if you would actually save them.</li>
-<li><strong>Read the break-even ages.</strong> If you live past the age shown, waiting to claim pays more in total. The chart marks each crossover with a dashed line.</li>
+<li><strong>Enter your birth month and year.</strong></li>
+<li><strong>Pick two start dates</strong>, any months from age 62 to 70, and type the monthly check for each. Your ssa.gov account shows the amounts. If you only know the earlier one, the calculator can estimate the other.</li>
+<li><strong>Read the break-even age.</strong> Live past it and starting later pays more in total. The table shows how much is at stake at different ages.</li>
 </ol>
 <h2>How Claiming Age Changes Your Check</h2>
 <p>Your full retirement age is 67 if you were born in 1960 or later (66 for 1943–1954, phasing up for
@@ -286,278 +246,147 @@ credits of 2/3 of 1% per month (8% a year) up to age 70.</p>
 <tr><td>70</td><td>124%</td><td>$2,976/mo</td></tr>
 </tbody></table></div>
 <h2>Worked Example: 62 vs. 67 vs. 70</h2>
-<p>With the $2,400 example and no cost-of-living raises, the claim-at-62 path collects $1,680 × 12 = $20,160 a
-year for five years, about $100,800, before the claim-at-67 path starts. After that, the age-67 check is
-$720 a month larger, so it takes about 11½ more years to catch up:</p>
+<p>Take the $2,400 example, in today's dollars. Starting at 62 collects $1,680 × 60 months = $100,800 before
+the first age-67 check. After that, the age-67 check is $720 a month larger, so it takes 140 months, a bit under
+12 years, to catch up:</p>
 <ul>
-<li><strong>67 beats 62</strong> if you live past about <strong>79</strong>.</li>
-<li><strong>70 beats 62</strong> if you live past about <strong>80</strong>.</li>
-<li><strong>70 beats 67</strong> if you live past about <strong>82–83</strong>.</li>
+<li><strong>67 beats 62</strong> if you live past about <strong>78 and 8 months</strong>.</li>
+<li><strong>70 beats 62</strong> if you live past about <strong>80 and 5 months</strong>.</li>
+<li><strong>70 beats 67</strong> if you live past about <strong>82 and 6 months</strong>.</li>
 </ul>
-<p>Turn on the default 2.5% cost-of-living raise and the break-evens come about two years earlier
-(roughly 76, 77, and 80), because each raise is a percentage and bigger checks get bigger raises.
-Then switch to <em>Invest early checks</em> at a 5% return and they move back out to about
-<strong>81, 82, and 85</strong>. Money collected at 62 has years to grow before the larger checks catch up,
-so the higher your assumed return, the more claiming early is helped.</p>
-<p>Break-even age is only one input. Things the calculator doesn't model can matter more:</p>
-<ul>
-<li><strong>Survivor benefits.</strong> If you're the higher earner in a marriage, delaying also raises the survivor benefit your spouse keeps after you die.</li>
-<li><strong>Working while claiming.</strong> Before FRA, the earnings test temporarily withholds benefits if your wages exceed the annual limit.</li>
-<li><strong>Your other income.</strong> Claiming early can let your portfolio grow untouched, and delaying can be a cheap way to buy inflation-protected lifetime income.</li>
-</ul>
+<p>If you would invest the early checks, the break-even moves later, because that money has years to grow
+before the larger checks catch up.</p>
 <h2>Frequently Asked Questions</h2>
 <div class="ah-faq">
 <details><summary>Is it better to take Social Security at 62 or 70?</summary><p>If you live past roughly age 80, claiming at 70 pays more in lifetime checks than claiming at 62. Claiming early can make sense with poor health, a need for income, or if you would invest the early checks. Delaying is often better for the higher earner in a married couple because it also raises the survivor benefit.</p></details>
 <details><summary>What is my full retirement age?</summary><p>Full retirement age is 67 for anyone born in 1960 or later and 66 for people born 1943–1954, rising by two months per birth year from 1955 to 1959.</p></details>
 <details><summary>How much is Social Security reduced if I claim at 62?</summary><p>With a full retirement age of 67, claiming at 62 reduces your monthly benefit by 30% permanently, to 70% of your FRA amount. The reduction is 5/9 of 1% per month for the first 36 months early and 5/12 of 1% for each additional month.</p></details>
 <details><summary>Does waiting past 70 increase Social Security?</summary><p>No. Delayed retirement credits stop at age 70, so there is no benefit to waiting longer. Claim by 70.</p></details>
-<details><summary>Are Social Security benefits taxable?</summary><p>Up to 85% of your benefits can be subject to federal income tax, depending on your combined income (adjusted gross income plus nontaxable interest plus half of your benefits). The calculator&#x27;s tax field is a flat simplification of that.</p></details>
+<details><summary>Are Social Security benefits taxable?</summary><p>Up to 85% of your benefits can be subject to federal income tax, depending on your combined income (adjusted gross income plus nontaxable interest plus half of your benefits). The calculator compares checks before tax.</p></details>
 </div>
 <p class="ah-rel">Related: <a href="/RetirementCalc/">Retirement Simulator</a>: plug your claim age into a full retirement plan and see whether your money lasts.</p>
 </div>
 </section>
 
 <script>
-/* ============================================================
-   Social Security Break-Even — single-file engine
-   ============================================================ */
+/* Social Security break-even. Everything is counted in whole months.
+   A date is a month index: year*12 + (month-1). An age is a number of months. */
 const $ = id => document.getElementById(id);
-const COLORS = {A:'#ea580c', B:'#2563eb', C:'#16a34a'};
-let mode = 'simple';
-const money = n => (n<0?'-':'') + '$' + Math.abs(Math.round(n)).toLocaleString();
-const moneyK = n => { const a=Math.abs(n),s=n<0?'-':'';
-  if(a>=1e6) return s+'$'+(a/1e6).toFixed(a>=1e7?0:1)+'M';
-  if(a>=1e3) return s+'$'+Math.round(a/1e3)+'k'; return s+'$'+Math.round(a); };
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MAX_AGE = 110*12;
 const parseNum = v => { const n=parseFloat(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; };
-function num(id,d=0){ return $(id).value.trim()==='' ? d : parseNum($(id).value); }
-/* currency inputs: thousands separators while typing (matches RealEstateCalc) */
-function formatCurrency(input){
-  const focused = document.activeElement===input;
-  const raw = input.value;
-  const caret = focused ? input.selectionStart : 0;
-  const digitsBeforeCaret = focused ? raw.slice(0,caret).replace(/[^0-9]/g,'').length : 0;
-  let cleaned = raw.replace(/[^0-9.]/g,'');
-  const firstDot = cleaned.indexOf('.');
-  if(firstDot!==-1) cleaned = cleaned.slice(0,firstDot+1)+cleaned.slice(firstDot+1).replace(/\./g,'');
-  let [intPart,decPart] = cleaned.split('.');
-  intPart = (intPart||'').replace(/^0+(?=\d)/,'');
-  const withCommas = intPart.replace(/\B(?=(\d{3})+(?!\d))/g,',');
-  const formatted = decPart!==undefined ? withCommas+'.'+decPart : withCommas;
-  input.value = formatted;
-  if(focused){ let pos=0,seen=0; while(pos<formatted.length && seen<digitsBeforeCaret){ if(/[0-9]/.test(formatted[pos]))seen++; pos++; } input.setSelectionRange(pos,pos); }
-}
-function attachCurrency(input){
-  input.type='text'; input.setAttribute('inputmode','decimal');
-  input.addEventListener('input',()=>formatCurrency(input));
-  if(input.value!=='') formatCurrency(input);
-}
+const money = n => '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
+const dateText = i => MONTHS[i%12] + ' ' + Math.floor(i/12);
+const ageText = m => { const y=Math.floor(m/12), r=m%12; return r ? `${y} and ${r} month${r>1?'s':''}` : `${y}`; };
 
-/* Full retirement age from birth year (SSA rules) */
-function fraFromBirthYear(y){
-  if(!y || y<=1937) return 65;
-  if(y<=1942) return 65 + ({1938:2,1939:4,1940:6,1941:8,1942:10}[y])/12;
-  if(y<=1954) return 66;
-  if(y<=1959) return 66 + ({1955:2,1956:4,1957:6,1958:8,1959:10}[y])/12;
-  return 67;                       // born 1960 or later
+/* Full retirement age in months, from birth year (SSA rules) */
+function fraMonths(y){
+  if(y<=1937) return 65*12;
+  if(y<=1942) return 65*12 + (y-1937)*2;
+  if(y<=1954) return 66*12;
+  if(y<=1959) return 66*12 + (y-1954)*2;
+  return 67*12;
 }
-function fmtFRA(fra){ const yr=Math.floor(fra+1e-6), mo=Math.round((fra-yr)*12); return mo?`${yr} yr ${mo} mo`:`${yr}`; }
-const clampClaim = a => Math.min(70, Math.max(62, Math.round(a)));   // SSA: 62 earliest, 70 max useful
-function currentFRA(){ return fraFromBirthYear(Math.round(num('birthYear',1965))); }
-
-/* SSA claim-age adjustment from the full-retirement-age benefit */
-function adjustSS(benefitFRA, claimAge, fraAge){
-  const m = Math.round((claimAge-fraAge)*12);
-  if(m===0) return benefitFRA;
-  if(m<0){ const e=Math.abs(m), first=Math.min(36,e);
-    const red = first*(5/9)/100 + Math.max(0,e-36)*(5/12)/100;
-    return benefitFRA*(1-red); }
-  const cap=Math.min(m, Math.round((70-fraAge)*12));
-  return benefitFRA*(1+cap*(2/3)/100);
+/* Share of the full-retirement-age benefit paid when starting at a given age in months (SSA rules) */
+function claimFactor(age, fra){
+  const early = fra-age;
+  if(early>0) return 1 - Math.min(36,early)*5/900 - Math.max(0,early-36)*5/1200;
+  return 1 + Math.min(-early, 70*12-fra)*2/300;
 }
-
-function readStrategies(){
-  return ['A','B','C'].map(k=>({
-    id:k, color:COLORS[k],
-    claim: clampClaim(num(k+'_age',67)),
-    amt: num(k+'_amt',0)
-  }));
-}
-
-/* Build cumulative "money collected" series for one strategy, indexed by age.
-   FV accumulation: acc = acc*(1+ret) + yearlyBenefit(after tax). ret=0 in simple mode. */
-function buildSeries(strat, ages, g){
-  const ret = mode==='invested' ? g.ret : 0;
-  const out=[]; let acc=0;
-  for(const age of ages){
-    let b=0;
-    if(age>=strat.claim){
-      // Amounts are in today's dollars. SSA applies COLAs to your benefit from
-      // age 62 onward whether or not you've claimed, so grow from 62, not claim age.
-      const yrsOfCola = age-62;
-      b = strat.amt*12*Math.pow(1+g.cola, yrsOfCola)*(1-g.tax);
-    }
-    acc = acc*(1+ret) + b;
-    out.push(acc);
+/* Age (months) by which the later start has paid at least as much in total. null = not by age 110.
+   annualReturn is above inflation; both sides are invested at the same rate. */
+function breakEven(a1, amt1, a2, amt2, annualReturn=0){
+  const g = Math.pow(1+annualReturn,1/12);
+  let lead = 0;                                  // earlier start's total minus later start's
+  for(let age=a1; age<MAX_AGE; age++){
+    lead = lead*g + amt1 - (age>=a2 ? amt2 : 0);
+    if(age>=a2 && lead<=1e-6) return age+1;      // this month's check has now been received
   }
-  return out;
+  return null;
+}
+/* Later start's total minus earlier start's, for someone who lives to a given age (months) */
+const difference = (a1,amt1,a2,amt2,age) => amt2*Math.max(0,age-a2) - amt1*Math.max(0,age-a1);
+
+const born = () => parseNum($('by').value)*12 + +$('bm').value;
+const start = n => +$('y'+n).value*12 + +$('m'+n).value;
+const validBirthYear = () => { const y=parseNum($('by').value); return Number.isInteger(y) && y>=1930 && y<=2010; };
+
+function setStart(n, idx){
+  const by = parseNum($('by').value), sel = $('y'+n);
+  sel.innerHTML = '';
+  for(let y=by+62; y<=by+70; y++) sel.add(new Option(y,y));
+  sel.value = Math.min(by+70, Math.max(by+62, Math.floor(idx/12)));
+  $('m'+n).value = idx%12;
 }
 
-/* First age where the later-claiming strategy overtakes the earlier one.
-   Requires it to be genuinely behind first (both sit at $0 before either claims),
-   then linearly interpolates the crossing to a fractional age. */
-function breakEven(ages, earlier, later){
-  let wasBehind=false;
-  for(let i=0;i<ages.length;i++){
-    if(later[i] < earlier[i]-1e-6){ wasBehind=true; continue; }
-    if(wasBehind && later[i] >= earlier[i]){
-      const d0 = later[i-1]-earlier[i-1], d1 = later[i]-earlier[i];
-      const frac = d0===d1 ? 0 : d0/(d0-d1);
-      return ages[i-1] + frac;
-    }
-  }
-  return null; // never overtakes within plan horizon
-}
+/* Only the results are redrawn here; the inputs are never rewritten while typing. */
+function render(){
+  const fail = t => { $('problemText').textContent=t; $('problem').hidden=false; $('results').hidden=true; };
+  $('age1').textContent = $('age2').textContent = '';
+  if(!validBirthYear()) return fail('Enter a four-digit birth year.');
+  const b=born(), s1=start(1), s2=start(2), a1=s1-b, a2=s2-b;
+  $('age1').textContent = 'Age '+ageText(a1);
+  $('age2').textContent = 'Age '+ageText(a2);
+  if([a1,a2].some(a=>a<62*12 || a>70*12)) return fail('Benefits can start from age 62, and there is nothing to gain by waiting past 70. Pick dates in that range.');
+  if(s2<=s1) return fail('The later start date needs to come after the earlier one.');
+  const m1=parseNum($('amt1').value), m2=parseNum($('amt2').value);
+  if(m1<=0 || m2<=0) return fail('Enter the monthly check for both start dates.');
+  if(m2<=m1) return fail('The later check needs to be bigger than the earlier one. Otherwise waiting never pays off.');
+  $('problem').hidden=true; $('results').hidden=false;
 
-let cumChart=null, monthlyChart=null;
-const hexA=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;};
+  const d1=dateText(s1), d2=dateText(s2), n=a2-a1, head=n*m1, be=breakEven(a1,m1,a2,m2);
+  $('beAge').textContent = be===null ? 'Past 110' : ageText(be);
+  $('verdict').innerHTML = be===null
+    ? `Starting in <b>${d1}</b> pays more in total at any realistic age.`
+    : `Live past ${dateText(b+be)} and starting in <b>${d2}</b> pays more in total. Otherwise, starting in <b>${d1}</b> pays more.`;
+  const fact=(v,t)=>`<div><dt>${t}</dt><dd>${v}</dd></div>`;
+  $('facts').innerHTML =
+    fact(money(head), `collected before ${d2} by starting in ${d1}`) +
+    fact('+'+money(m2-m1)+'/mo', `for life by waiting until ${d2}`) +
+    (be===null ? '' : fact(ageText(be-a2).includes(' and ') ? ageText(be-a2).replace(' and ',' yr ').replace(/ months?/,' mo') : ageText(be-a2)+' yr', `of bigger checks to catch up`));
 
-/* plugin: dashed vertical lines at break-even ages */
-const bePlugin = {
-  id:'bePlugin',
-  afterDatasetsDraw(chart){
-    const be = chart.$breakEvens; if(!be) return;
-    const {ctx, chartArea:{top,bottom}, scales:{x}} = chart;
-    ctx.save(); ctx.setLineDash([5,4]); ctx.lineWidth=1.5;
-    be.forEach(p=>{
-      const px = x.getPixelForValue(Math.round(p.age));
-      if(px<x.left||px>x.right) return;
-      ctx.strokeStyle='rgba(15,23,42,.35)';
-      ctx.beginPath(); ctx.moveTo(px,top); ctx.lineTo(px,bottom); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle='#0f172a'; ctx.font='700 11px Inter,system-ui'; ctx.textAlign='center';
-      ctx.fillText(Math.round(p.age), px, top+12);
-      ctx.setLineDash([5,4]);
-    });
-    ctx.restore();
-  }
-};
-
-function renderCards(strats, series, ages, g){
-  // pairwise: later vs earlier by claim age. Order strategies by claim age.
-  const order=[...strats].sort((a,b)=>a.claim-b.claim);
-  const pairs=[];
-  for(let i=0;i<order.length;i++) for(let j=i+1;j<order.length;j++){
-    const e=order[i], l=order[j];
-    if(l.claim===e.claim) continue;
-    const be = breakEven(ages, series[e.id], series[l.id]);
-    pairs.push({e,l,be});
-  }
-  const html = pairs.map(p=>{
-    if(p.be===null){
-      return `<div class="be never">
-        <div class="lbl"><span class="dot" style="background:${p.l.color}"></span> Claiming at <b>${p.l.claim}</b> vs <span class="dot" style="background:${p.e.color}"></span> <b>${p.e.claim}</b></div>
-        <div class="big">Never</div>
-        <div class="cap">Claiming at ${p.e.claim} stays ahead through age ${g.planAge}.</div></div>`;
-    }
-    const past = p.be<=g.planAge;
-    return `<div class="be">
-      <div class="lbl"><span class="dot" style="background:${p.l.color}"></span> Claiming at <b>${p.l.claim}</b> beats <span class="dot" style="background:${p.e.color}"></span> <b>${p.e.claim}</b> if you live past</div>
-      <div class="big" style="color:${p.l.color}">age ${Math.round(p.be)}</div>
-      <div class="cap">${past?`Live past ${Math.round(p.be)} → waiting until ${p.l.claim} wins.`:`Beyond your plan age — claiming ${p.e.claim} wins in your horizon.`}</div></div>`;
+  const ages=[]; for(let y=Math.floor(a2/60)*5+5; y<=95; y+=5) ages.push(y);
+  const rows=ages.map(y=>({y, d:difference(a1,m1,a2,m2,y*12)}));
+  const max=Math.max(...rows.map(r=>Math.abs(r.d)),1);
+  $('live').innerHTML = rows.map(({y,d})=>{
+    const w=Math.abs(d)/max*50, even=Math.round(d)===0;
+    return `<tr><td>${y}</td><td>${even?'Even':`${d>0?d2:d1} by <b>${money(d)}</b>`}</td><td><div class="bar" aria-hidden="true">${even?'':`<i class="${d>0?'l':''}" style="width:${w}%"></i>`}</div></td></tr>`;
   }).join('');
-  $('beCards').innerHTML = html;
-  return pairs;
+
+  const r=Math.min(20,Math.max(0,parseNum($('ret').value)))/100, inv=breakEven(a1,m1,a2,m2,r);
+  $('investOut').innerHTML = inv===null
+    ? `starting in <b>${d1}</b> stays ahead past age 110.`
+    : `the break-even is age <b>${ageText(inv)}</b>.`;
+  $('fra').textContent = ageText(fraMonths(parseNum($('by').value)));
 }
 
-function renderCum(strats, series, ages, pairs){
-  const ds = strats.map(s=>({
-    label:`Claim at ${s.claim} (${s.id})`, data:series[s.id],
-    borderColor:s.color, backgroundColor:hexA(s.color,.06),
-    borderWidth:2.5, pointRadius:0, tension:.15, fill:false
-  }));
-  if(cumChart) cumChart.destroy();
-  cumChart = new Chart($('cumChart').getContext('2d'),{
-    type:'line', data:{labels:ages, datasets:ds},
-    options:{responsive:true, animation:false, interaction:{mode:'index',intersect:false},
-      plugins:{legend:{labels:{usePointStyle:true,boxWidth:8,font:{size:12}}},
-        tooltip:{callbacks:{title:i=>'Age '+i[0].label,label:c=>c.dataset.label+': '+money(c.parsed.y)}}},
-      scales:{x:{title:{display:true,text:'Age you live to'},grid:{display:false}},
-        y:{title:{display:true,text:'Total collected'},ticks:{callback:v=>moneyK(v)},grid:{color:'rgba(9,30,66,.06)'},beginAtZero:true}}},
-    plugins:[bePlugin]
-  });
-  cumChart.$breakEvens = pairs.filter(p=>p.be!==null && p.be<=ages[ages.length-1]).map(p=>({age:p.be}));
-  cumChart.update();
+/* Setup: example is someone born Jan 1965 choosing between 62 and 67 */
+['bm','m1','m2'].forEach(id=>MONTHS.forEach((m,i)=>$(id).add(new Option(m,i))));
+setStart(1, born()+62*12); setStart(2, born()+67*12);
+
+/* Changing the birth date keeps the chosen start ages until the person has picked a start date;
+   after that their dates stay put. */
+let picked=false, lastBorn=born();
+function birthChanged(){
+  if(validBirthYear()){
+    const b=born(), shift=picked?0:b-lastBorn, s=[start(1)+shift, start(2)+shift];
+    setStart(1,s[0]); setStart(2,s[1]); lastBorn=b;
+  }
+  render();
 }
-
-function renderTotals(strats, series, ages, g){
-  const totals = strats.map(s=>({s, total: series[s.id][series[s.id].length-1]}));
-  const max = Math.max(...totals.map(t=>t.total));
-  $('planAgeLabel').textContent=g.planAge; $('totals').innerHTML = totals.map(t=>`
-    <div class="tot ${t.total===max?'win':''}">
-      <div class="h"><span class="dot" style="background:${t.s.color}"></span>Claim at ${t.s.claim}${t.total===max?' · best':''}</div>
-      <div class="v">${money(t.total)}</div>
-    </div>`).join('');
-
-  // monthly benefit step lines (with COLA)
-  const ds = strats.map(s=>({
-    label:`Claim at ${s.claim}`, borderColor:s.color, borderWidth:2, pointRadius:0, stepped:true,
-    data: ages.map(age=> age>=s.claim ? Math.round(s.amt*Math.pow(1+g.cola, age-62)) : null), spanGaps:false
-  }));
-  if(monthlyChart) monthlyChart.destroy();
-  monthlyChart = new Chart($('monthlyChart').getContext('2d'),{
-    type:'line', data:{labels:ages, datasets:ds},
-    options:{responsive:true, animation:false, interaction:{mode:'index',intersect:false},
-      plugins:{legend:{display:false},
-        tooltip:{callbacks:{title:i=>'Age '+i[0].label,label:c=>c.raw==null?null:c.dataset.label+': '+money(c.raw)+'/mo'}}},
-      scales:{x:{grid:{display:false}},y:{title:{display:true,text:'$ / month'},ticks:{callback:v=>moneyK(v)},grid:{color:'rgba(9,30,66,.06)'}}}}
-  });
-}
-
-let deb=null;
-function recompute(){
-  if(deb) clearTimeout(deb);
-  deb=setTimeout(()=>{
-    const g={ planAge:Math.round(num('planAge',90)), ret:num('ret',5)/100, cola:num('cola',2.5)/100, tax:num('tax',0)/100 };
-    const fra=currentFRA();
-    $('fraNote').innerHTML = `Full retirement age: <b>${fmtFRA(fra)}</b> <span style="color:var(--muted)">(born ${Math.round(num('birthYear',1965))})</span>`;
-    const strats=readStrategies();
-    const startAge=Math.min(...strats.map(s=>s.claim));
-    if(g.planAge<=startAge) return;
-    const ages=[]; for(let a=startAge;a<=g.planAge;a++) ages.push(a);
-    const series={}; strats.forEach(s=> series[s.id]=buildSeries(s,ages,g));
-    const pairs=renderCards(strats,series,ages,g);
-    renderCum(strats,series,ages,pairs);
-    renderTotals(strats,series,ages,g);
-    $('modeLabel').textContent = mode==='invested' ? 'Mode: early checks invested at '+num('ret',5)+'%' : 'Mode: pure lifetime totals';
-  },110);
-}
-
-/* auto-fill strategies from FRA benefit using the SSA formula */
-function autofill(){
-  const fra=num('fraBenefit',2400), fa=currentFRA();
-  $('A_amt').value=Math.round(adjustSS(fra,Math.round(num('A_age',62)),fa));
-  $('B_amt').value=Math.round(adjustSS(fra,Math.round(num('B_age',67)),fa));
-  $('C_amt').value=Math.round(adjustSS(fra,Math.round(num('C_age',70)),fa));
-  ['A_amt','B_amt','C_amt'].forEach(id=>formatCurrency($(id)));
-  recompute();
-}
-
-/* wire up */
-$('autofill').onclick=autofill;
-document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{
-  mode=b.dataset.m;
-  document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));
-  recompute();
+$('bm').addEventListener('change',birthChanged);
+$('by').addEventListener('input',birthChanged);
+['m1','y1','m2','y2'].forEach(id=>$(id).addEventListener('change',()=>{ picked=true; render(); }));
+['amt1','amt2','ret'].forEach(id=>$(id).addEventListener('input',render));
+['amt1','amt2'].forEach(id=>$(id).addEventListener('change',()=>{ const n=parseNum($(id).value); $(id).value = n ? n.toLocaleString('en-US') : ''; }));
+$('estimate').addEventListener('click',()=>{
+  if(!validBirthYear()) return;
+  const fra=fraMonths(parseNum($('by').value)), f=n=>claimFactor(start(n)-born(),fra);
+  const est=Math.floor(parseNum($('amt1').value)*f(2)/f(1)+1e-6);
+  if(est>0) $('amt2').value=est.toLocaleString('en-US');
+  render();
 });
-['fraBenefit','birthYear','planAge','ret','cola','tax','A_age','A_amt','B_age','B_amt','C_age','C_amt']
-  .forEach(id=>$(id).addEventListener('input',recompute));
-
-// enforce SSA claim bounds (62–70) when the user leaves the field
-['A_age','B_age','C_age'].forEach(id=>$(id).addEventListener('change',()=>{ $(id).value=clampClaim(num(id,67)); recompute(); }));
-
-['fraBenefit','A_amt','B_amt','C_amt'].forEach(id=>attachCurrency($(id)));
-
-recompute();
+render();
 </script>
 </body>
 </html>
