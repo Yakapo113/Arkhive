@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Evie's Swim Times</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111827'/%3E%3Cpath d='M12 44q13-14 25 0t25 0 26 0M12 66q13-14 25 0t25 0 26 0' fill='none' stroke='%23f2c230' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f6f8;--panel:#fff;--ink:#17212e;--muted:#5b6878;--line:#dbe2e9;--accent:#1859b8;--soft:#e6eefa;--track:#dfe7ee;--ok:#13704a;--ok-soft:#dcf1e6;--gold:#e0ab12;--chart:#1859b8;--cut:#b4530a}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1620;--panel:#182230;--ink:#e8edf3;--muted:#9aa8b8;--line:#2b394a;--accent:#7fb0f5;--soft:#1d304c;--track:#2b394a;--ok:#6fd0a0;--ok-soft:#163a2b;--gold:#f2c230;--chart:#7fb0f5;--cut:#f0a35e;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{background:#111827;color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 22px}
+.in,main{max-width:860px;margin:0 auto}
+header a{color:#c7cdd6;text-decoration:none;font-size:.88rem}
+h1{margin:8px 0 2px;font-size:1.8rem;line-height:1.15}
+header p{margin:0;color:#c7cdd6;font-size:.95rem}
+main{padding:16px 16px 60px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 4px;font-size:1.15rem;line-height:1.3}
+.muted{color:var(--muted);font-size:.9rem}p{margin:0}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+.controls label,.form label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+select,input[type=text],input[type=date]{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px;width:100%;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;border:0;background:var(--panel);padding:0 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--panel);font-weight:600}
+.controls .grow{flex:1 1 200px}
+.check{display:flex!important;align-items:center;gap:8px;min-height:44px}.check input{width:20px;height:20px;accent-color:var(--accent)}
+.sum{font-size:1.05rem;margin-bottom:12px}.sum b{font-variant-numeric:tabular-nums}
+.ev{display:grid;grid-template-columns:92px 74px 1fr 104px;gap:4px 10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 6px;min-height:56px;text-align:left;cursor:pointer}
+.ev:hover{background:var(--soft)}.ev[aria-pressed=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
+.ev .n{font-weight:600}@media(max-width:560px){.ev .n{white-space:nowrap}.ev .badge{min-width:0}.ev{column-gap:8px}}.ev .t{font-variant-numeric:tabular-nums;font-weight:600}
+.gap{font-size:.86rem;font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+.gap.met{color:var(--ok);font-weight:600}
+.lane{position:relative;height:30px}
+.lane svg{width:100%;height:30px;display:block;overflow:visible}
+.badge{display:inline-block;min-width:44px;text-align:center;padding:1px 7px;border-radius:7px;font-size:.8rem;font-weight:700;background:var(--track)}
+.badge.hi{background:var(--ok-soft);color:var(--ok)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:.85rem;color:var(--muted)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--gold);vertical-align:-1px;margin-right:5px}
+.bar{display:inline-block;width:3px;height:13px;background:var(--cut);vertical-align:-2px;margin-right:6px}
+#chart{width:100%;display:block;margin:10px 0 4px;touch-action:pan-y}
+#chart text{fill:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#tip{min-height:1.5em;font-size:.92rem;font-variant-numeric:tabular-nums}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem;margin-top:10px}
+th{text-align:left;color:var(--muted);font-weight:500;font-size:.85rem}
+td,th{padding:7px 8px 7px 0;border-top:1px solid var(--line);vertical-align:top}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.wide{grid-column:1/-1}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--panel);font-weight:600;padding:0 16px;cursor:pointer}
+.btn.alt{background:none;color:var(--accent)}
+.link{border:0;background:none;color:var(--accent);text-decoration:underline;cursor:pointer;padding:8px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details li{margin:6px 0}details ul{padding-left:20px;margin:8px 0 0;font-size:.92rem}
+@media(max-width:560px){.ev{grid-template-columns:1fr auto auto}.ev .lane{grid-column:1/-1;grid-row:2}.gap{min-width:88px}}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="/">← ArkHive</a><h1>Evie's Swim Times</h1><p id="asof"></p></div></header>
+<main>
+<section aria-labelledby="h-now">
+  <h2 id="h-now">Where she stands</h2>
+  <p class="muted" style="margin-bottom:12px">Pick a standard to see which events make it and how far off the rest are.</p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Pool"><button type="button" data-c="Y">Yards</button><button type="button" data-c="L">Long course</button></div>
+    <label class="grow">Compare to<select id="target"></select></label>
+  </div>
+  <p class="sum" id="sum" aria-live="polite"></p>
+  <div id="list"></div>
+  <p class="key"><span><i class="dot"></i>Her best</span><span><i class="bar"></i>Selected cut</span><span>Marks run B, BB, A, AA, AAA, AAAA. Further right is faster.</span></p>
+  <label class="check muted"><input type="checkbox" id="alt"> Use altitude-adjusted times</label>
+  <p class="muted" id="targetnote"></p>
+</section>
+<section aria-labelledby="h-ev" id="detail">
+  <h2 id="h-ev"></h2><p id="evsum" class="muted"></p>
+  <svg id="chart" role="img"></svg>
+  <p id="tip" aria-live="polite"></p>
+  <div id="cuts" class="wrap"></div>
+  <details style="margin-top:14px"><summary>Every swim</summary><div id="hist" class="wrap"></div></details>
+</section>
+<section aria-labelledby="h-add">
+  <h2 id="h-add">Add a new time</h2>
+  <p class="muted">Saved on this device only. To make it show for everyone, copy the new times and send them to Claude to update the page.</p>
+  <form class="form" id="form" novalidate>
+    <label>Event<select id="f-e"></select></label>
+    <label>Time<input type="text" id="f-t" placeholder="1:12.24" autocomplete="off" inputmode="text"></label>
+    <label>Date<input type="date" id="f-d"></label>
+    <label>Meet<input type="text" id="f-m" maxlength="60" autocomplete="off"></label>
+    <div class="wide"><button class="btn">Add time</button> <button class="btn alt" type="button" id="copy" hidden>Copy new times</button></div>
+    <p class="wide" id="msg" role="status"></p>
+  </form>
+  <div id="mine"></div>
+</section>
+<section><details><summary>About these numbers</summary><ul>
+<li>Levels B through AAAA are USA Swimming's 2024–2028 motivational times for girls 15–16. There is no 100 IM standard for that age group.</li>
+<li>Utah Senior State uses the 2026 qualifying times. Sectionals uses the spring 2026 Western Region times. Check for newer ones before entering a meet.</li>
+<li>High school state has no fixed cut. The top 32 times in each class qualify, so this compares her with the 32nd seed in 6A girls at the February 2026 meet. The line moves every year.</li>
+<li>Splits (the first part of a longer race) appear as hollow dots and don't count as bests.</li>
+<li>Many Utah pools are at altitude, and USA Swimming credits some swims with a small adjustment. The page shows the time on the clock unless you turn that on. Some meets don't accept adjusted times.</li>
+<li>Long course 200 IM and 400 IM histories are partial. Clock times marked "est." were worked out from the adjusted time.</li>
+</ul></details></section>
+</main>
+<script>
+/* DATA. To add a swim, put a line under its event:  date | clock time | altitude-adjusted time (or blank) | meet | s = split, e = estimated
+   Event keys: distance + stroke + pool (Y = short course yards, L = long course meters). */
+const RAW=`
+#50 Free Y
+2026-12-04|28.28||Utah Senior State|s
+2026-11-07|28.45||Greg Fernley Invitational|s
+2026-01-30|28.05||Heart Attack Open
+2025-10-11|28.33||PC Sprints
+2025-03-28|29.41||Best of the Beehive
+2025-03-08|28.41||UTAGS Short Course
+2025-03-07|29.05||UTAGS Short Course|s
+2025-02-07|29.36||Legendary Encore
+2025-02-01|30.45||Heart Attack Open|s
+2025-01-18|30.35||Winter Blast|s
+2025-01-17|29.36||Winter Blast
+2024-11-21|30.41||Thanksgiving Special
+2024-09-26|29.50||Intrasquad
+2024-07-02|30.33||Summer Splash
+2024-03-02|30.60||UTAGS Short Course
+2024-02-17|31.60||Legendary Encore
+2024-01-19|31.38||Winter Blast
+2023-10-24|34.59||Spooky Sprints|s
+2023-09-28|32.77||Back to School Open
+#100 Free Y
+2026-12-04|58.87||Utah Senior State
+2026-11-07|58.84||Greg Fernley Invitational
+2026-01-31|1:02.42|1:02.32|Heart Attack Open
+2025-12-05|1:00.95||Senior Championship
+2025-10-25|1:01.27|1:01.17|Mike Harper Open
+2025-03-07|1:01.57|1:01.47|UTAGS Short Course
+2025-02-28|1:01.42|1:01.32|Beehive Finale
+2025-02-07|1:04.09||Legendary Encore
+2025-02-01|1:03.16|1:03.06|Heart Attack Open
+2025-01-18|1:03.34|1:03.24|Winter Blast
+2024-07-01|1:08.10|1:08.00|Summer Splash
+2024-03-09|1:07.21|1:07.11|Beehive Finale
+2024-01-20|1:10.20|1:10.10|Winter Blast
+2023-10-24|1:11.55||Spooky Sprints
+#200 Free Y
+2026-12-03|2:08.72||Utah Senior State
+2025-10-10|2:13.81|2:12.61|PC Sprints
+2025-02-28|2:15.99|2:14.79|Beehive Finale
+2025-01-17|2:17.26|2:16.06|Winter Blast
+2024-03-08|2:26.48|2:25.28|Beehive Finale
+2024-02-29|2:23.38|2:22.18|UTAGS Short Course
+2024-02-29|2:25.92|2:24.72|UTAGS Short Course
+2024-02-08|2:31.22|2:30.02|Heart Attack Mini Meet
+2023-10-28|2:33.80|2:32.60|Witchy Waters
+#500 Free Y
+2026-10-23|5:56.65|5:51.65|Witchy Waters
+2026-03-06|5:58.25|5:53.25|UTAGS Short Course
+2025-11-01|6:01.71||Dive Into the Unknown
+2025-03-28|6:13.69||Best of the Beehive
+#50 Back Y
+2026-10-24|33.69||Witchy Waters|s
+2026-10-24|31.95||Witchy Waters
+2026-03-06|32.07||UTAGS Short Course
+2026-03-06|32.16||UTAGS Short Course
+2025-10-25|34.02||Mike Harper Open|s
+2025-10-24|32.81||Mike Harper Open
+2025-01-17|35.51||Winter Blast|s
+2025-01-17|33.98||Winter Blast
+2024-03-08|34.74||Beehive Finale
+2024-03-02|36.59||UTAGS Short Course|s
+2024-03-02|36.93||UTAGS Short Course|s
+2024-01-19|36.76||Winter Blast
+2023-10-28|37.24||Witchy Waters
+2023-09-28|39.56||Back to School Open|s
+#100 Back Y
+2026-10-24|1:09.12|1:09.02|Witchy Waters
+2026-01-31|1:11.39|1:11.29|Heart Attack Open
+2025-10-25|1:10.26|1:10.16|Mike Harper Open
+2025-02-28|1:10.01|1:09.91|Beehive Finale
+2025-01-17|1:12.10|1:12.00|Winter Blast
+2024-03-02|1:15.27|1:15.17|UTAGS Short Course
+2024-03-02|1:16.15|1:16.05|UTAGS Short Course
+2023-09-28|1:20.66||Back to School Open
+#200 Back Y
+2026-03-07|2:29.15|2:27.95|UTAGS Short Course
+2025-10-24|2:28.57|2:27.37|Mike Harper Open
+2025-03-08|2:30.58|2:29.38|UTAGS Short Course
+2025-02-07|2:35.83||Legendary Encore
+2025-01-18|2:34.01|2:32.81|Winter Blast
+2024-11-21|2:38.24||Thanksgiving Special
+2024-09-27|2:35.08||Timeless Classic
+2024-07-02|2:41.52|2:40.32|Summer Splash
+2024-02-29|2:36.87|2:35.67|UTAGS Short Course
+#50 Breast Y
+2026-12-05|33.22||Utah Senior State
+2026-12-05|33.41||Utah Senior State
+2026-11-07|34.96||Greg Fernley Invitational|s
+2026-10-24|35.78||Witchy Waters|s
+2026-03-07|34.28||UTAGS Short Course
+2026-03-07|34.51||UTAGS Short Course
+2026-01-30|35.72||Heart Attack Open
+2025-12-06|36.03||Senior Championship
+2025-10-11|35.40||PC Sprints
+2025-10-10|37.70||PC Sprints|s
+2025-03-08|36.01||UTAGS Short Course
+2025-01-31|38.12||Heart Attack Open|s
+2025-01-31|37.38||Heart Attack Open
+2024-11-21|39.39||Thanksgiving Special|s
+2024-09-27|37.49||Timeless Classic|s
+2024-09-26|38.42||Intrasquad
+2024-03-09|39.51||Beehive Finale
+2024-03-01|40.14||UTAGS Short Course|s
+2024-03-01|39.80||UTAGS Short Course|s
+2024-02-17|41.05||Legendary Encore|s
+2024-01-19|40.69||Winter Blast
+2023-10-27|43.15||Witchy Waters
+2023-09-28|42.53||Back to School Open|s
+#100 Breast Y
+2026-12-04|1:12.24||Utah Senior State
+2026-12-04|1:13.17||Utah Senior State
+2026-11-07|1:13.49||Greg Fernley Invitational
+2026-10-24|1:15.87|1:15.77|Witchy Waters
+2026-03-06|1:16.50|1:16.40|UTAGS Short Course
+2026-03-06|1:17.97|1:17.87|UTAGS Short Course
+2025-12-05|1:21.37||Senior Championship
+2025-10-10|1:19.42|1:19.32|PC Sprints
+2025-03-07|1:21.05|1:20.95|UTAGS Short Course
+2025-01-31|1:20.80|1:20.70|Heart Attack Open
+2024-11-21|1:24.28||Thanksgiving Special
+2024-09-27|1:20.29||Timeless Classic
+2024-03-01|1:27.26|1:27.16|UTAGS Short Course
+2024-03-01|1:27.88|1:27.78|UTAGS Short Course
+2024-02-17|1:27.91||Legendary Encore
+2024-01-19|1:31.10|1:31.00|Winter Blast
+2023-09-28|1:29.92||Back to School Open
+#200 Breast Y
+2026-12-03|2:36.77||Utah Senior State
+2026-12-03|2:37.30||Utah Senior State
+2026-03-05|2:46.38|2:45.18|UTAGS Short Course
+2026-03-05|2:49.91|2:48.71|UTAGS Short Course
+2025-11-01|2:52.54||Dive Into the Unknown
+2025-03-28|2:53.71||Best of the Beehive
+2025-02-01|2:59.14|2:57.94|Heart Attack Open
+2024-07-02|3:12.02|3:10.82|Summer Splash
+2024-03-08|3:12.13|3:10.93|Beehive Finale
+2024-01-20|3:15.53|3:14.33|Winter Blast
+2023-10-27|3:17.98|3:16.78|Witchy Waters
+#50 Fly Y
+2026-10-23|31.45||Witchy Waters
+2025-11-01|32.48||Dive Into the Unknown
+2025-10-10|32.64||PC Sprints
+2025-02-01|34.66||Heart Attack Open|s
+2025-01-31|33.83||Heart Attack Open
+2024-09-27|34.70||Timeless Classic
+2024-09-26|35.75||Intrasquad|s
+2024-07-01|35.63||Summer Splash
+2024-02-08|37.25||Heart Attack Mini Meet
+2023-10-24|39.72||Spooky Sprints
+#100 Fly Y
+2026-01-31|1:16.05|1:15.95|Heart Attack Open
+2025-10-24|1:13.01|1:12.91|Mike Harper Open
+2025-02-01|1:15.95|1:15.85|Heart Attack Open
+2024-09-26|1:19.71||Intrasquad
+#100 IM Y
+2026-10-23|1:06.88|1:06.78|Witchy Waters
+2025-10-11|1:10.42|1:10.32|PC Sprints
+2025-01-18|1:13.91|1:13.81|Winter Blast
+2024-09-26|1:14.00||Intrasquad
+2024-03-02|1:16.47|1:16.37|UTAGS Short Course
+2024-03-02|1:17.39|1:17.29|UTAGS Short Course
+2024-02-17|1:18.82||Legendary Encore
+2024-01-20|1:19.36|1:19.26|Winter Blast
+2023-10-24|1:21.20||Spooky Sprints
+2023-09-28|1:23.04||Back to School Open
+#200 IM Y
+2026-12-05|2:23.10||Utah Senior State
+2025-12-06|2:32.26||Senior Championship
+2025-10-25|2:31.58|2:30.38|Mike Harper Open
+2025-03-07|2:34.72|2:33.52|UTAGS Short Course
+2025-01-18|2:38.08|2:36.88|Winter Blast
+2024-07-02|2:46.73|2:45.53|Summer Splash
+2024-01-20|2:53.28|2:52.08|Winter Blast
+2023-10-28|2:54.82|2:53.62|Witchy Waters
+#400 IM Y
+2026-03-05|5:21.47|5:16.47|UTAGS Short Course
+#50 Free L
+2026-07-22|31.00||Utah Senior Championship
+2026-07-16|31.07||UTAGS Long Course|s
+2026-06-13|32.23||CHAT Invitational|s
+2026-06-13|32.26||CHAT Invitational|s
+2026-06-12|31.70||CHAT Invitational
+2025-06-07|32.81||Speed Lake City|s
+2024-07-09|33.14||Legendary Encore
+2024-06-14|34.40||CHAT Invitational
+2024-06-14|34.79||CHAT Invitational
+#100 Free L
+2026-07-21|1:06.67|1:06.57|Utah Senior Championship
+2026-07-16|1:06.06|1:05.96|UTAGS Long Course
+2026-07-16|1:06.25|1:06.15|UTAGS Long Course
+2026-06-13|1:07.63|1:07.53|CHAT Invitational
+2026-06-13|1:07.66|1:07.56|CHAT Invitational
+2025-07-17|1:11.20|1:11.10|UTAGS Long Course
+2025-06-07|1:09.31||Speed Lake City
+2024-07-26|1:15.23|1:15.13|UTAGS Long Course
+#200 Free L
+2025-06-24|2:37.97||RWB Invitational
+2024-06-13|2:46.34|2:45.14|CHAT Invitational
+#400 Free L
+2025-06-07|5:27.41||Speed Lake City
+#50 Back L
+2026-06-12|38.47||CHAT Invitational|s
+2025-06-24|38.74||RWB Invitational|s
+2024-07-27|39.95||UTAGS Long Course|s
+2024-07-27|40.51||UTAGS Long Course|s
+2024-06-15|41.87||CHAT Invitational|s
+#100 Back L
+2026-06-12|1:19.55|1:19.45|CHAT Invitational
+2025-06-24|1:20.59||RWB Invitational
+2024-07-27|1:22.80|1:22.70|UTAGS Long Course
+2024-07-27|1:24.54|1:24.44|UTAGS Long Course
+2024-06-15|1:28.84|1:28.74|CHAT Invitational
+#200 Back L
+2026-06-13|2:48.17|2:46.97|CHAT Invitational
+2026-06-13|2:49.82|2:48.62|CHAT Invitational
+2025-07-18|2:53.59|2:52.39|UTAGS Long Course
+2025-06-23|2:59.19||RWB Invitational
+2025-06-06|2:53.31||Speed Lake City
+2024-07-25|2:57.38|2:56.18|UTAGS Long Course
+#50 Breast L
+2026-07-22|37.39||Utah Senior Championship
+2026-07-22|38.13||Utah Senior Championship
+2026-07-17|38.64||UTAGS Long Course|s
+2026-07-17|38.66||UTAGS Long Course|s
+2026-07-16|37.00||UTAGS Long Course
+2026-07-16|37.47||UTAGS Long Course
+2025-07-17|43.10||UTAGS Long Course
+2025-06-23|45.79||RWB Invitational|s
+2025-06-23|43.18||RWB Invitational
+2024-07-25|41.58||UTAGS Long Course
+2024-07-25|42.73||UTAGS Long Course
+2024-06-14|45.55||CHAT Invitational|s
+2024-06-14|46.36||CHAT Invitational|s
+2024-06-13|42.41||CHAT Invitational
+2024-06-13|44.11||CHAT Invitational
+#100 Breast L
+2026-07-21|1:23.33|1:23.23|Utah Senior Championship
+2026-07-21|1:24.39|1:24.29|Utah Senior Championship
+2026-07-17|1:23.69|1:23.59|UTAGS Long Course
+2026-07-17|1:24.66|1:24.56|UTAGS Long Course
+2025-07-18|1:35.77|1:35.67|UTAGS Long Course
+2025-06-23|1:37.23||RWB Invitational
+2024-07-26|1:35.88|1:35.78|UTAGS Long Course
+2024-07-26|1:39.84|1:39.74|UTAGS Long Course
+2024-07-09|1:37.75||Legendary Encore
+2024-06-14|1:38.08|1:37.98|CHAT Invitational
+2024-06-14|1:42.37|1:42.27|CHAT Invitational
+#200 Breast L
+2026-07-20|2:58.74|2:57.54|Utah Senior Championship
+2026-07-20|3:01.21|3:00.01|Utah Senior Championship
+2026-07-18|3:00.86|2:59.66|UTAGS Long Course
+2026-07-18|3:07.43|3:06.23|UTAGS Long Course
+2026-06-12|3:12.39|3:11.19|CHAT Invitational
+2026-06-12|3:15.86|3:14.66|CHAT Invitational
+2025-07-19|3:16.29|3:15.09|UTAGS Long Course
+2025-07-19|3:20.43|3:19.23|UTAGS Long Course
+2025-06-06|3:23.18||Speed Lake City
+2024-07-27|3:31.35|3:30.15|UTAGS Long Course
+#50 Fly L
+2026-07-18|35.99||UTAGS Long Course|s
+2026-07-18|36.34||UTAGS Long Course|s
+2026-06-13|36.57||CHAT Invitational|s
+2026-06-13|37.11||CHAT Invitational|s
+2025-06-07|38.52||Speed Lake City|s
+2025-06-06|39.30||Speed Lake City|s
+2025-04-12|37.58||Long Course Kickoff
+2024-07-09|40.26||Legendary Encore|s
+#100 Fly L
+2026-07-17|1:21.32||UTAGS Long Course|s
+2025-06-06|1:25.79||Speed Lake City
+2024-07-09|1:31.70||Legendary Encore
+#200 IM L
+2026-07-18|2:45.02|2:43.82|UTAGS Long Course|e
+2026-06-13|2:48.84||CHAT Invitational
+#400 IM L
+2026-07-17|5:56.05|5:51.05|UTAGS Long Course|e
+`;
+/* Girls 15-16: B BB A AA AAA AAAA */
+const LV=['B','BB','A','AA','AAA','AAAA'];
+const MOT=`50 Free Y 31.79 29.49 27.29 26.09 24.99 23.89
+100 Free Y 1:08.79 1:03.79 58.89 56.49 53.99 51.59
+200 Free Y 2:28.99 2:18.39 2:07.69 2:02.39 1:57.09 1:51.79
+500 Free Y 6:40.99 6:12.39 5:43.69 5:29.39 5:15.09 5:00.79
+50 Back Y 35.29 32.69 30.19 28.99 27.69 26.49
+100 Back Y 1:14.69 1:09.39 1:04.09 1:01.39 58.69 56.09
+200 Back Y 2:42.19 2:30.59 2:19.09 2:13.29 2:07.49 2:01.69
+50 Breast Y 41.09 38.19 35.19 33.79 32.29 30.79
+100 Breast Y 1:25.89 1:19.79 1:13.69 1:10.59 1:07.49 1:04.49
+200 Breast Y 3:05.99 2:52.69 2:39.39 2:32.79 2:26.19 2:19.49
+50 Fly Y 34.69 32.29 29.79 28.59 27.29 26.09
+100 Fly Y 1:14.39 1:09.09 1:03.79 1:01.09 58.39 55.79
+200 IM Y 2:46.19 2:34.29 2:22.39 2:16.49 2:10.59 2:04.59
+400 IM Y 5:54.99 5:29.69 5:04.29 4:51.59 4:38.99 4:26.29
+50 Free L 36.09 33.49 30.89 29.59 28.29 27.09
+100 Free L 1:18.39 1:12.79 1:07.19 1:04.39 1:01.59 58.79
+200 Free L 2:49.19 2:37.09 2:25.09 2:18.99 2:12.99 2:06.89
+400 Free L 5:55.19 5:29.89 5:04.49 4:51.79 4:39.09 4:26.39
+50 Back L 41.19 38.29 35.29 33.89 32.39 30.89
+100 Back L 1:26.89 1:20.69 1:14.49 1:11.39 1:08.29 1:05.19
+200 Back L 3:06.79 2:53.39 2:40.09 2:33.39 2:26.79 2:20.09
+50 Breast L 46.19 42.89 39.59 37.89 36.29 34.59
+100 Breast L 1:38.59 1:31.59 1:24.49 1:20.99 1:17.49 1:13.99
+200 Breast L 3:32.49 3:17.29 3:02.09 2:54.49 2:46.99 2:39.39
+50 Fly L 38.99 36.19 33.49 32.09 30.69 29.29
+100 Fly L 1:24.29 1:18.29 1:12.29 1:09.29 1:06.29 1:03.29
+200 IM L 3:11.19 2:57.49 2:43.89 2:36.99 2:30.19 2:23.39
+400 IM L 6:44.69 6:15.79 5:46.89 5:32.49 5:17.99 5:03.59`;
+const MEET={
+ 'Utah Senior State':`50 Free Y 25.79|100 Free Y 56.59|200 Free Y 2:03.09|500 Free Y 5:43.49|50 Back Y 30.79|100 Back Y 1:05.29|200 Back Y 2:24.79|50 Breast Y 36.29|100 Breast Y 1:16.49|200 Breast Y 2:46.69|50 Fly Y 30.49|100 Fly Y 1:05.49|200 IM Y 2:22.69|400 IM Y 5:06.49|50 Free L 29.39|100 Free L 1:04.39|200 Free L 2:19.79|400 Free L 5:06.59|50 Back L 34.99|100 Back L 1:13.69|200 Back L 2:43.09|50 Breast L 40.59|100 Breast L 1:26.89|200 Breast L 3:08.99|50 Fly L 33.99|100 Fly L 1:14.09|200 IM L 2:41.59|400 IM L 5:46.59`,
+ 'High school state':`200 Free Y 2:14.38|200 IM Y 2:36.33|50 Free Y 27.18|100 Fly Y 1:15.21|100 Free Y 1:02.13|500 Free Y 6:12.01|100 Back Y 1:10.40|100 Breast Y 1:17.56`,
+ 'Sectionals':`50 Free Y 24.99|100 Free Y 53.71|200 Free Y 1:56.22|500 Free Y 5:13.17|100 Back Y 59.50|200 Back Y 2:07.80|100 Breast Y 1:08.46|200 Breast Y 2:29.07|100 Fly Y 58.86|200 IM Y 2:11.81|400 IM Y 4:39.34|50 Free L 28.44|100 Free L 1:01.26|200 Free L 2:12.75|400 Free L 4:43.21|100 Back L 1:09.54|200 Back L 2:29.20|100 Breast L 1:20.46|200 Breast L 2:54.86|100 Fly L 1:06.87|200 IM L 2:32.19|400 IM L 5:21.68`};
+const NOTE={'Utah Senior State':'2026 qualifying times.','High school state':'32nd seed in 6A girls, February 2026. The top 32 qualify, so this is a guide and not a fixed cut.','Sectionals':'Spring 2026 Western Region times.'};
+
+const $=id=>document.getElementById(id);
+const hs=s=>{const p=s.split(':');return p.length>1?Math.round(p[0]*6000+p[1]*100):Math.round(s*100)};
+const fmt=h=>{const m=Math.floor(h/6000),r=((h%6000)/100).toFixed(2);return m?m+':'+r.padStart(5,'0'):r};
+const gapf=h=>(h/100).toFixed(2);
+const dstr=d=>new Date(d+'T00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CUT={};
+MOT.split('\n').forEach(l=>{const p=l.split(' '),k=p.slice(0,3).join(' ');LV.forEach((n,i)=>(CUT[n]??={})[k]=hs(p[3+i]))});
+for(const n in MEET){CUT[n]={};MEET[n].split('|').forEach(l=>{const p=l.split(' ');CUT[n][p.slice(0,3).join(' ')]=hs(p[3])})}
+const BASE={};let cur;
+RAW.trim().split('\n').forEach(l=>{if(l[0]==='#'){BASE[cur=l.slice(1)]=[];return}
+ const[d,t,a,m,f='']=l.split('|');BASE[cur].push({d,t:hs(t),a:a?hs(a):0,m,s:f==='s',e:f==='e'})});
+const KEY='ark_swim_added',PREF='ark_swim_view';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let added=load(KEY,[]);if(!Array.isArray(added))added=[];
+added=added.filter(x=>x&&BASE[x.k]&&x.t>0&&/^\d{4}-\d\d-\d\d$/.test(x.d));
+const S=Object.assign({c:'Y',target:'A',alt:false,ev:'100 Breast Y'},load(PREF,{}));
+if(!CUT[S.target])S.target='A';if(!BASE[S.ev])S.ev='100 Breast Y';S.c=S.ev.slice(-1);
+const swims=k=>BASE[k].concat(added.filter(x=>x.k===k)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:b.t-a.t);
+const val=x=>S.alt&&x.a?x.a:x.t;
+const best=k=>swims(k).filter(x=>!x.s).reduce((b,x)=>!b||val(x)<val(b)?x:b,null);
+const level=(k,t)=>{let r='';LV.forEach(n=>{if(CUT[n][k]&&t<=CUT[n][k])r=n});return r};
+const name=k=>k.slice(0,-2);
+const evs=()=>Object.keys(BASE).filter(k=>k.endsWith(S.c));
+
+function lane(k,t){const b=CUT.B[k];if(!b)return'<span class="muted">No age-group standard</span>';
+ const z=CUT.AAAA[k],pad=(b-z)*.06,x=v=>Math.max(0,Math.min(100,(b+pad-v)/(b-z+2*pad)*100)).toFixed(2)+'%';
+ let s='<svg aria-hidden="true"><line x1="0" x2="100%" y1="15" y2="15" stroke="var(--track)" stroke-width="5" stroke-linecap="round"/>';
+ LV.forEach(n=>s+=`<line x1="${x(CUT[n][k])}" x2="${x(CUT[n][k])}" y1="10" y2="20" stroke="var(--muted)" stroke-width="1.5"/>`);
+ const c=CUT[S.target][k];if(c)s+=`<line x1="${x(c)}" x2="${x(c)}" y1="3" y2="27" stroke="var(--cut)" stroke-width="3"/>`;
+ return s+`<circle cx="${x(t)}" cy="15" r="6.5" fill="var(--gold)" stroke="var(--panel)" stroke-width="2"/></svg>`}
+
+function render(){
+ save(PREF,S);
+ document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.c));
+ $('target').value=S.target;$('alt').checked=S.alt;
+ const last=Object.keys(BASE).flatMap(swims).reduce((m,x)=>x.d>m?x.d:m,'');
+ $('asof').textContent='Girls 15–16. Latest swim '+dstr(last)+'.';
+ let met=0,n=0,close=null,h='';
+ evs().forEach(k=>{const b=best(k);if(!b)return;const t=val(b),c=CUT[S.target][k],lv=level(k,t);let g='<span class="gap">no cut</span>';
+  if(c){n++;const d=t-c;if(d<=0){met++;g=`<span class="gap met">Made it by ${gapf(-d)}</span>`}else{g=`<span class="gap">${gapf(d)} to go</span>`;if(!close||d/c<close.r)close={k,d,r:d/c}}}
+  h+=`<button type="button" class="ev" data-k="${k}" aria-pressed="${k===S.ev}"><span class="n">${name(k)} <span class="badge ${['A','AA','AAA','AAAA'].includes(lv)?'hi':''}">${lv||'–'}</span></span><span class="t">${fmt(t)}</span><span class="lane">${lane(k,t)}</span>${g}</button>`});
+ $('list').innerHTML=h;
+ const lab=S.target.length<5?S.target+' times':S.target==='High school state'?'the high school state line':'the '+S.target+' cuts';
+ $('sum').innerHTML=n?`<b>${met} of ${n}</b> events meet ${esc(lab)}.`+(close?` Closest: ${name(close.k)}, <b>${gapf(close.d)}</b> seconds away.`:''):`High school meets are in yards. Switch to Yards to compare.`;
+ $('targetnote').textContent=NOTE[S.target]||'';
+ detail();mine();}
+
+function detail(){
+ const k=S.ev,all=swims(k),b=best(k),off=all.filter(x=>!x.s);
+ $('h-ev').textContent=name(k)+(S.c==='Y'?' (yards)':' (long course)');
+ if(b){const f=off[0],drop=val(f)-val(b),lv=level(k,val(b)),i=LV.indexOf(lv),nx=LV[i+1];
+  $('evsum').textContent=`Best ${fmt(val(b))} on ${dstr(b.d)}`+(drop>0?`, ${gapf(drop)} faster than ${dstr(f.d)}`:'')+'.'+(CUT.B[k]&&nx?` ${gapf(val(b)-CUT[nx][k])} to reach ${nx}.`:'');
+ }else $('evsum').textContent='Only splits so far, so there is no official best.';
+ chart(k,all);
+ let r='<table><thead><tr><th>Standard</th><th>Cut</th><th>Her best</th></tr></thead><tbody>',any=0;
+ [...LV,...Object.keys(MEET)].forEach(n=>{const c=CUT[n][k];if(!c)return;any=1;const d=b?val(b)-c:null;
+  r+=`<tr><td>${n}</td><td class="num">${fmt(c)}</td><td class="num">${d===null?'–':d<=0?`<span class="gap met">Made it by ${gapf(-d)}</span>`:gapf(d)+' to go'}</td></tr>`});
+ $('cuts').innerHTML=any?r+'</tbody></table>':'';
+ $('hist').innerHTML='<table><thead><tr><th>Date</th><th>Time</th><th>Adjusted</th><th>Meet</th></tr></thead><tbody>'+all.slice().reverse().map(x=>`<tr><td class="num">${dstr(x.d)}</td><td class="num">${fmt(x.t)}${x.s?' split':x.e?' est.':''}</td><td class="num">${x.a?fmt(x.a):''}</td><td>${esc(x.m)}</td></tr>`).join('')+'</tbody></table>';}
+
+let pts=[];
+function chart(k,all){
+ const el=$('chart'),W=Math.max(280,el.parentNode.clientWidth-34),H=250,L=54,R=52,T=16,B=28;
+ el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.style.height=H+'px';
+ const off=all.filter(x=>!x.s),vs=all.map(val),mn=Math.min(...vs),mx=Math.max(...vs);
+ let names=[...LV];if(!LV.includes(S.target))names.push(S.target);
+ names=names.filter(n=>CUT[n][k]);
+ const pad=Math.max((mx-mn)*.1,mn*.012),tc=CUT[S.target][k];
+ let lo=mn-pad,hi=mx+pad;
+ const faster=names.map(n=>CUT[n][k]).filter(c=>c<mn);if(faster.length)lo=Math.min(lo,Math.max(...faster)-pad*.6);
+ if(tc){lo=Math.min(lo,tc-pad*.6);hi=Math.max(hi,tc+pad*.6)}
+ const ds=all.map(x=>Date.parse(x.d)),d0=Math.min(...ds),d1=Math.max(...ds),span=Math.max(d1-d0,864e5*60);
+ const X=d=>d0===d1?(L+W-R)/2:L+8+(d-d0)/span*(W-L-R-16),Y=v=>T+(v-lo)/(hi-lo)*(H-T-B);
+ let s='';
+ const step=[10,20,50,100,200,500,1000,2000,3000].find(q=>(hi-lo)/q<=5)||6000;
+ for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-7}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+ let used=[];
+ names.sort((a,b)=>(b===S.target)-(a===S.target)).forEach(n=>{const c=CUT[n][k];if(c<lo||c>hi)return;const y=Y(c),on=n===S.target;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--cut)" stroke-width="${on?2.5:1}" stroke-dasharray="${on?'':'4 4'}" opacity="${on?1:.65}"/>`;
+  if(used.every(u=>Math.abs(u-y)>12)){used.push(y);s+=`<text x="${W-R+6}" y="${y+4}" style="fill:var(--cut);font-weight:${on?700:400}">${{'Utah Senior State':'Sr State','High school state':'HS State','Sectionals':'Sect.'}[n]||n}</text>`}});
+ const y0=new Date(d0).getUTCFullYear(),y1=new Date(d1).getUTCFullYear();
+ for(let y=y0+1;y<=y1;y++){const x=X(Date.UTC(y,0,1));s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--line)"/><text x="${x}" y="${H-8}" text-anchor="middle">${y}</text>`}
+ if(y0===y1)s+=`<text x="${(L+W-R)/2}" y="${H-8}" text-anchor="middle">${y0}</text>`;
+ if(off.length>1)s+=`<polyline fill="none" stroke="var(--chart)" stroke-width="2" points="${off.map(x=>X(Date.parse(x.d)).toFixed(1)+','+Y(val(x)).toFixed(1)).join(' ')}"/>`;
+ const b=best(k);
+ pts=all.map(x=>({x:X(Date.parse(x.d)),y:Y(val(x)),o:x}));
+ pts.forEach(p=>{const q=p.o===b;s+=`<circle cx="${p.x}" cy="${p.y}" r="${q?7:4.5}" fill="${p.o.s?'var(--panel)':q?'var(--gold)':'var(--chart)'}" stroke="${p.o.s?'var(--muted)':'var(--panel)'}" stroke-width="1.5"/>`});
+ el.innerHTML=s+'<circle id="ring" r="10" fill="none" stroke="var(--ink)" stroke-width="2" visibility="hidden"/>';
+ el.setAttribute('aria-label',`${name(k)} history, ${all.length} swims. Faster times are higher.`);
+ $('tip').innerHTML='<span class="muted">Faster is higher. Tap a dot for the meet.</span>';}
+function pick(e){const el=$('chart'),r=el.getBoundingClientRect(),vb=el.viewBox.baseVal,sc=Math.min(r.width/vb.width,r.height/vb.height);
+ const x=(e.clientX-r.left-(r.width-vb.width*sc)/2)/sc,y=(e.clientY-r.top-(r.height-vb.height*sc)/2)/sc;
+ const p=pts.reduce((a,q)=>{const d=Math.hypot(q.x-x,q.y-y);return!a||d<a.d?{d,q}:a},null);if(!p||p.d>45)return;
+ const g=$('ring');g.setAttribute('cx',p.q.x);g.setAttribute('cy',p.q.y);g.setAttribute('visibility','visible');
+ const o=p.q.o;$('tip').textContent=`${fmt(val(o))}${o.s?' split':''} at ${o.m||'meet not named'}, ${dstr(o.d)}`}
+$('chart').addEventListener('pointerdown',pick);$('chart').addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(e)});
+
+function mine(){
+ $('copy').hidden=!added.length;
+ $('mine').innerHTML=added.length?'<table><tbody>'+added.map((x,i)=>`<tr><td>${name(x.k)} ${x.k.endsWith('Y')?'yards':'long course'}</td><td class="num">${fmt(x.t)}</td><td class="num">${dstr(x.d)}</td><td><button type="button" class="link" data-del="${i}" aria-label="Remove ${name(x.k)} ${fmt(x.t)}">Remove</button></td></tr>`).join('')+'</tbody></table>':'';}
+
+$('target').innerHTML=`<optgroup label="USA Swimming, girls 15–16">${LV.map(n=>`<option>${n}</option>`).join('')}</optgroup><optgroup label="Meets">${Object.keys(MEET).map(n=>`<option>${n}</option>`).join('')}</optgroup>`;
+$('f-e').innerHTML=['Y','L'].map(c=>`<optgroup label="${c==='Y'?'Yards':'Long course'}">${Object.keys(BASE).filter(k=>k.endsWith(c)).map(k=>`<option value="${k}">${name(k)}</option>`).join('')}</optgroup>`).join('');
+$('f-e').value=S.ev;
+const today=new Date(),iso=new Date(today-today.getTimezoneOffset()*6e4).toISOString().slice(0,10);$('f-d').value=iso;$('f-d').max=iso;
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-c]'),v=e.target.closest('[data-k]'),d=e.target.closest('[data-del]');
+ if(c){S.c=c.dataset.c;const same=S.ev.slice(0,-1)+S.c;S.ev=BASE[same]?same:'100 Breast '+S.c;$('f-e').value=S.ev;render()}
+ if(v){S.ev=v.dataset.k;$('f-e').value=S.ev;render();$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+ if(d){added.splice(+d.dataset.del,1);save(KEY,added);render();$('msg').textContent='Time removed.'}});
+$('target').onchange=e=>{S.target=e.target.value;render()};
+$('alt').onchange=e=>{S.alt=e.target.checked;render()};
+$('form').onsubmit=e=>{e.preventDefault();const k=$('f-e').value,raw=$('f-t').value.trim(),d=$('f-d').value;
+ if(!/^(\d{1,2}:[0-5]\d\.\d\d|\d{2,3}\.\d\d)$/.test(raw)){$('msg').textContent='Enter the time like 33.22 or 1:12.24.';$('f-t').focus();return}
+ if(!d||d>iso){$('msg').textContent='Pick the date she swam it. It can’t be in the future.';$('f-d').focus();return}
+ const t=hs(raw),b=best(k),ref=b?b.t:swims(k)[0].t;
+ if(t<ref*.75||t>ref*1.6){$('msg').textContent=`${raw} doesn't look right for ${name(k)}. Her best is ${fmt(ref)}. Check the event and time.`;$('f-t').focus();return}
+ added.push({k,t,a:0,d,m:$('f-m').value.trim(),s:false});const ok=save(KEY,added);
+ S.ev=k;S.c=k.slice(-1);$('f-t').value='';render();
+ $('msg').textContent=(b&&t<b.t?`New best, ${gapf(b.t-t)} faster. `:'Time added. ')+(ok?'':'This browser is blocking storage, so it will be gone when you close the page.')};
+$('copy').onclick=async()=>{const s='New swim times for the ArkHive SwimTimes page:\n'+added.map(x=>`${name(x.k)} ${x.k.endsWith('Y')?'yards':'long course'}, ${fmt(x.t)}, ${x.d}, ${x.m||'meet not named'}`).join('\n');
+ try{await navigator.clipboard.writeText(s);$('msg').textContent='Copied. Paste it to Claude to update the page.'}catch{$('msg').textContent=s}};
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(detail,120)});
+render();
+</script>
+</body>
+</html>
